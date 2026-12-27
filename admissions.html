@@ -1,32 +1,71 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admissions - Jayad Educational Complex</title>
 <style>
-body{font-family:Arial;margin:0;text-align:center}
-header{background:#0b3d91;color:white;padding:30px}
-nav{background:#f2b705;padding:12px}
-nav a{margin:8px;color:#0b3d91;font-weight:bold;text-decoration:none}
-section{padding:25px}
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0}
+header{background:#0b2a6b;color:#fff;padding:18px;text-align:center}
+header a{color:#f5b301;text-decoration:none;font-weight:bold}
+.box{max-width:500px;margin:25px auto;background:#fff;padding:25px;border-radius:15px}
+h1{color:#0b2a6b;text-align:center}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#f5b301;border:0;border-radius:8px;font-weight:bold;font-size:16px}
+#msg{text-align:center;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>Admissions</h1></header>
-<nav>
-<a href="index.html">Home</a>
-<a href="about.html">About</a>
-<a href="admissions.html">Admissions</a>
-<a href="academics.html">Academics</a>
-<a href="gallery.html">Gallery</a>
-<a href="contact.html">Contact</a>
-</nav>
-<section>
-<h2>Admission Open</h2>
-<p>Admission is open for Creche, Nursery, KG, Primary and JHS.</p>
-<h3>Requirements</h3>
-<p>Birth certificate, previous report card, and passport photo.</p>
-<p>Visit the school office to pick your admission form.</p>
-</section>
+<header>
+<h2>Jayad Educational Complex</h2>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="box">
+<h1>Apply Now</h1>
+<form id="applyForm">
+<label>Student Name</label>
+<input id="student_name" required>
+<label>Parent Name</label>
+<input id="parent_name" required>
+<label>Phone / WhatsApp</label>
+<input id="phone" type="tel" required>
+<label>Class Applying For</label>
+<select id="class_applying" required>
+<option value="">Select class</option>
+<option>Creche</option><option>Nursery</option><option>KG 1</option><option>KG 2</option>
+<option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+<option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+<option>JHS 1</option><option>JHS 2</option><option>JHS 3</option>
+</select>
+<label>Message (optional)</label>
+<textarea id="message"></textarea>
+<button type="submit">Submit Application</button>
+<p id="msg"></p>
+</form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+"https://rjqkqjuwtblibladcjfm.supabase.co",
+"sb_publishable_WCbPJ-d5rjs1Pf88XtYf5g_CZj_4uoW"
+);
+document.getElementById("applyForm").addEventListener("submit", async (e)=>{
+e.preventDefault();
+const msg=document.getElementById("msg");
+msg.textContent="Sending...";
+const {error}=await supabaseClient.from("applications").insert([{
+student_name:document.getElementById("student_name").value,
+parent_name:document.getElementById("parent_name").value,
+phone:document.getElementById("phone").value,
+class_applying:document.getElementById("class_applying").value,
+message:document.getElementById("message").value
+}]);
+if(error){msg.textContent="Error: "+error.message;}
+else{msg.textContent="Application sent successfully!";e.target.reset();}
+});
+</script>
 </body>
 </html>
