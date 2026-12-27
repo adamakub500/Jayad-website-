@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Jayad</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;padding:20px}
+.box{max-width:600px;margin:auto;background:#fff;padding:25px;border-radius:15px}
+h1{color:#0b2a6b;text-align:center}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#f5b301;border:0;border-radius:8px;font-weight:bold;margin-top:10px}
+.card{border:1px solid #ddd;border-radius:10px;padding:15px;margin:12px 0}
+#msg{text-align:center;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Admin Login</h1>
+<div id="loginBox">
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+<div id="dash" style="display:none">
+<button onclick="logout()">Logout</button>
+<h2>Applications</h2>
+<div id="list">Loading...</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient=supabase.createClient(
+"https://rjqkqjuwtblibladcjfm.supabase.co",
+"sb_publishable_WCbPJ-d5rjs1Pf88XtYf5g_CZj_4uoW"
+);
+async function login(){
+const {error}=await supabaseClient.auth.signInWithPassword({
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+});
+if(error){document.getElementById("msg").textContent=error.message;}
+else{showDash();}
+}
+async function showDash(){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dash").style.display="block";
+const {data,error}=await supabaseClient.from("applications").select("*").order("created_at",{ascending:false});
+const list=document.getElementById("list");
+if(error){list.textContent=error.message;return;}
+if(!data.length){list.textContent="No applications yet";return;}
+list.innerHTML=data.map(a=>`<div class="card">
+<b>${a.student_name}</b><br>
+Parent: ${a.parent_name}<br>
+Phone: ${a.phone}<br>
+Class: ${a.class_applying}<br>
+Message: ${a.message||"-"}<br>
+<small>${new Date(a.created_at).toLocaleString()}</small>
+</div>`).join("");
+}
+async function logout(){await supabaseClient.auth.signOut();location.reload();}
+supabaseClient.auth.getSession().then(({data})=>{if(data.session)showDash();});
+</script>
+</body>
+</html>
